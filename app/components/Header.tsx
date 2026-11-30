@@ -37,7 +37,7 @@ export default function Header({ lang, activePage }: HeaderProps) {
   <span className="text-sm md:text-xl font-black uppercase text-white tracking-tighter">
     DUEÑO A <span className="text-[#f8ed1a]">DUEÑO</span>
   </span>
-</Link>ß
+</Link>
             <div className="flex items-center gap-4">
                 <nav className="hidden lg:flex gap-6 text-sm">
                     <Link href={`/?lang=${lang}`} className={getLinkClass('home')}>{t.home}</Link>

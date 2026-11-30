@@ -15,6 +15,11 @@ export async function GET(
     return NextResponse.next();
   }
 
+  // /operators es una landing real. Este catch-all no debe mandarla al catálogo.
+  if (rawHint.toLowerCase() === 'operators') {
+    return new NextResponse('Not Found', { status: 404 });
+  }
+
   // 2. Limpiar el texto: quitamos guiones, espacios y lo pasamos a minúsculas
   const hint = rawHint.toLowerCase().replace(/[^a-z0-9]/g, '');
   
