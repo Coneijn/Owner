@@ -51,7 +51,6 @@ const es = {
   proofHqValue: 'Memphis, TN',
   proofSold: 'propiedades vendidas por Dueño a Dueño',
   proofInventory: 'casas en inventario hoy',
-  proofYears: 'años en el negocio',
   howKicker: 'How it works',
   howTitle: 'De aplicar a vender, ',
   howTitleEm: 'en 4 pasos',
@@ -121,9 +120,6 @@ const es = {
   whoTitle: 'Para emprendedores ',
   whoTitleEm: 'que quieren liderar',
   whoBody: 'No buscamos a cualquiera. Buscamos a la persona que va a representar a Dueño a Dueño en su ciudad.',
-  testimonial: '[Testimonio de operator / socio]',
-  testimonialName: '[Nombre]',
-  testimonialPlace: '[Ciudad, Estado]',
   traits: [
     { title: '✓ Bilingüe', body: 'Hablas español con la comunidad y te mueves en inglés con proveedores.' },
     { title: '✓ Mentalidad de dueño', body: 'Quieres construir un negocio en tu ciudad, no solo un ingreso extra.' },
@@ -190,11 +186,9 @@ const es = {
     { href: '/contact-us', label: 'Contacto' },
   ],
   footerOperators: 'Operators',
-  footerEmail: '[Email de contacto]',
-  footerPhone: '[Teléfono / WhatsApp]',
+  footerEmail: 'support@mg.ownertodueno.com',
   copyright: '© 2026 Dueño a Dueño · ownertodueno.com/operators',
   stickyPrice: '$10,000 + $99/mo · Sitio incluido',
-  ph: '[X]',
 };
 
 const en: typeof es = {
@@ -230,7 +224,6 @@ const en: typeof es = {
   proofHqValue: 'Memphis, TN',
   proofSold: 'homes sold by Dueño a Dueño',
   proofInventory: 'homes in inventory today',
-  proofYears: 'years in business',
   howKicker: 'How it works',
   howTitle: 'From applying to selling, ',
   howTitleEm: 'in 4 steps',
@@ -300,9 +293,6 @@ const en: typeof es = {
   whoTitle: 'For entrepreneurs ',
   whoTitleEm: 'who want to lead',
   whoBody: 'We are not looking for just anyone. We are looking for the person who will represent Dueño a Dueño in their city.',
-  testimonial: '[Operator / partner testimonial]',
-  testimonialName: '[Name]',
-  testimonialPlace: '[City, State]',
   traits: [
     { title: '✓ Bilingual', body: 'You speak Spanish with the community and work in English with vendors.' },
     { title: '✓ Owner mindset', body: 'You want to build a business in your city, not just extra income.' },
@@ -369,11 +359,9 @@ const en: typeof es = {
     { href: '/contact-us', label: 'Contact' },
   ],
   footerOperators: 'Operators',
-  footerEmail: '[Contact email]',
-  footerPhone: '[Phone / WhatsApp]',
+  footerEmail: 'support@mg.ownertodueno.com',
   copyright: '© 2026 Dueño a Dueño · ownertodueno.com/operators',
   stickyPrice: '$10,000 + $99/mo · Website included',
-  ph: '[X]',
 };
 
 export const OPERATORS_COPY = { es, en };
