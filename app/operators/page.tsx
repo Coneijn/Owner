@@ -5,6 +5,7 @@ import Header from '@/app/components/Header';
 import OperatorApplicationForm from './application-form';
 import TerritoryMap from './territory-map';
 import { OPERATORS_COPY, type Lang, type OperatorsCopy } from './copy';
+import { formatOperatorCount, getOperatorStats, type OperatorStats } from './stats';
 
 type PageProps = {
   searchParams?: Promise<{ lang?: string }>;
@@ -37,14 +38,6 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
   };
 }
 
-function Placeholder({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="inline bg-[#f8ed1a]/10 text-[#f8ed1a] border border-dashed border-[#f8ed1a]/50 rounded px-1.5 font-mono text-[0.85em]">
-      {children}
-    </span>
-  );
-}
-
 function Kicker({ children }: { children: React.ReactNode }) {
   return (
     <p className="text-xs font-mono font-bold uppercase tracking-widest text-[#f8ed1a]">{children}</p>
@@ -63,14 +56,15 @@ export default async function OperatorsPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const lang = resolveLang(params?.lang);
   const t = OPERATORS_COPY[lang];
+  const stats = await getOperatorStats();
   const withLang = (href: string) => `${href}?lang=${lang}`;
 
   return (
     <div className="min-h-screen bg-[#0a0f1c] text-white font-sans antialiased scroll-smooth">
       <Header lang={lang} activePage="operators" />
 
-      <Hero t={t} />
-      <Proof t={t} />
+      <Hero t={t} lang={lang} stats={stats} />
+      <Proof t={t} lang={lang} stats={stats} />
       <HowItWorks t={t} />
       <Included t={t} />
       <Territories t={t} lang={lang} />
@@ -101,8 +95,9 @@ export default async function OperatorsPage({ searchParams }: PageProps) {
           </div>
           <div className="text-gray-400">
             <p className="text-white font-bold">{t.footerOperators}</p>
-            <p className="mt-2"><Placeholder>{t.footerEmail}</Placeholder></p>
-            <p className="mt-1"><Placeholder>{t.footerPhone}</Placeholder></p>
+            <a href={`mailto:${t.footerEmail}`} className="mt-2 inline-block text-white hover:text-[#f8ed1a]">
+              {t.footerEmail}
+            </a>
           </div>
         </div>
         <div className="border-t border-gray-800 py-5 text-center text-xs text-gray-500">{t.copyright}</div>
@@ -121,7 +116,11 @@ export default async function OperatorsPage({ searchParams }: PageProps) {
   );
 }
 
-function Hero({ t }: { t: OperatorsCopy }) {
+function Hero({ t, lang, stats }: { t: OperatorsCopy; lang: Lang; stats: OperatorStats | null }) {
+  const cards = [
+    stats ? { label: t.soldLabel, value: formatOperatorCount(stats.sold, lang) } : null,
+    stats && stats.families > 0 ? { label: t.familiesLabel, value: formatOperatorCount(stats.families, lang) } : null,
+  ].filter((card): card is { label: string; value: string } => card !== null);
   return (
     <section className="relative overflow-hidden bg-[radial-gradient(rgba(248,237,26,0.08)_1px,transparent_1px)] [background-size:22px_22px]">
       <div className="absolute -top-40 -right-40 w-[520px] h-[520px] rounded-full bg-[#f8ed1a]/10 blur-3xl" />
@@ -181,16 +180,16 @@ function Hero({ t }: { t: OperatorsCopy }) {
                 height={192}
                 className="w-48 h-48 mx-auto my-4 object-contain drop-shadow-[0_10px_30px_rgba(248,237,26,0.25)]"
               />
-              <div className="grid grid-cols-2 gap-3 text-sm">
-                <div className="rounded-xl bg-[#0a0f1c] p-3">
-                  <div className="text-gray-400 text-xs">{t.soldLabel}</div>
-                  <div className="font-black text-lg"><Placeholder>{t.ph}</Placeholder></div>
+              {cards.length > 0 && (
+                <div className={`grid gap-3 text-sm ${cards.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                  {cards.map((card) => (
+                    <div key={card.label} className="rounded-xl bg-[#0a0f1c] p-3">
+                      <div className="text-gray-400 text-xs">{card.label}</div>
+                      <div className="font-black text-lg">{card.value}</div>
+                    </div>
+                  ))}
                 </div>
-                <div className="rounded-xl bg-[#0a0f1c] p-3">
-                  <div className="text-gray-400 text-xs">{t.familiesLabel}</div>
-                  <div className="font-black text-lg"><Placeholder>{t.ph}</Placeholder></div>
-                </div>
-              </div>
+              )}
               <a href="#aplicar" className="mt-4 block text-center bg-[#f8ed1a] text-black font-black uppercase rounded-full py-3">
                 {t.claimShort}
               </a>
@@ -202,14 +201,13 @@ function Hero({ t }: { t: OperatorsCopy }) {
   );
 }
 
-function Proof({ t }: { t: OperatorsCopy }) {
+function Proof({ t, lang, stats }: { t: OperatorsCopy; lang: Lang; stats: OperatorStats | null }) {
   return (
     <section className="border-y border-gray-800 bg-[#121826]">
       <div className="max-w-7xl mx-auto px-4 py-6 flex flex-wrap justify-center md:justify-between gap-x-10 gap-y-3 text-sm text-gray-300">
         <span><b className="text-[#f8ed1a]">{t.proofHq}</b> {t.proofHqValue}</span>
-        <span><Placeholder>{t.ph}</Placeholder> {t.proofSold}</span>
-        <span><Placeholder>{t.ph}</Placeholder> {t.proofInventory}</span>
-        <span><Placeholder>{t.ph}</Placeholder> {t.proofYears}</span>
+        {stats && <span><b className="text-white">{formatOperatorCount(stats.sold, lang)}</b> {t.proofSold}</span>}
+        {stats && <span><b className="text-white">{formatOperatorCount(stats.inventory, lang)}</b> {t.proofInventory}</span>}
       </div>
     </section>
   );
@@ -372,15 +370,6 @@ function WhoItsFor({ t }: { t: OperatorsCopy }) {
           {t.whoTitle}<span className="text-[#f8ed1a]">{t.whoTitleEm}</span>
         </h2>
         <p className="mt-4 text-gray-400">{t.whoBody}</p>
-        <div className="mt-8 rounded-3xl bg-[#121826] border border-gray-800 p-6 flex gap-4 items-start">
-          <Image src="/operators/frog-show4.png" alt="" width={64} height={64} className="w-16 h-16 shrink-0" />
-          <div>
-            <p className="text-gray-200 italic">&ldquo;<Placeholder>{t.testimonial}</Placeholder>&rdquo;</p>
-            <p className="mt-2 text-sm text-gray-500">
-              <Placeholder>{t.testimonialName}</Placeholder> · <Placeholder>{t.testimonialPlace}</Placeholder>
-            </p>
-          </div>
-        </div>
       </div>
       <div className="grid sm:grid-cols-2 gap-4 content-start">
         {t.traits.map((trait) => (

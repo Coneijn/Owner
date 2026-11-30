@@ -80,7 +80,7 @@ export default function Header({ lang, activePage }: HeaderProps) {
                 &times;
             </button>
             
-      <MapFloatingButtons lang={lang} />
+      {activePage !== 'operators' && <MapFloatingButtons lang={lang} />}
             <nav className="flex flex-col items-center gap-6 text-xl">
                 <Link href={`/?lang=${lang}`} onClick={() => setIsMobileMenuOpen(false)} className={getLinkClass('home')}>{t.home}</Link>
                 <Link href={`/properties?lang=${lang}`} onClick={() => setIsMobileMenuOpen(false)} className={getLinkClass('properties')}>{t.properties}</Link>
