@@ -6,8 +6,12 @@ import { usePathname } from 'next/navigation';
 export default function ChatWidget() {
   const pathname = usePathname();
 
-  // Ocultar en las rutas que empiecen por /admin o /sellerDashboard
-  const isHiddenRoute = pathname?.startsWith('/admin') || pathname?.startsWith('/sellerDashboard');
+  // Ocultar en admin, el dashboard de vendedores, y la landing de operators
+  // (ahí el CTA fijo de móvil ocupa el mismo borde que el launcher del chat).
+  const isHiddenRoute =
+    pathname?.startsWith('/admin') ||
+    pathname?.startsWith('/sellerDashboard') ||
+    pathname === '/operators';
 
   if (isHiddenRoute) return null;
 
