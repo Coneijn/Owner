@@ -492,7 +492,7 @@ export function UserListTable({ users, currentUserEmail }: { users: User[], curr
                                     </button>
                                     <button 
                                         onClick={() => handleDelete(user.id)}
-                                            className="text-red-500 hover:text-red-400 font-bold text-xs uppercase hover:underline"
+                                            className="max-md:hidden text-red-500 hover:text-red-400 font-bold text-xs uppercase hover:underline"
                                         >
                                             Remove
                                         </button>

@@ -158,7 +158,7 @@ export default function SellersClient({
                   {/* BTN: BORRAR */}
                   <button 
                     onClick={() => openDeleteModal(seller)}
-                    className="text-xs font-bold text-red-500 hover:text-red-400 uppercase tracking-wide transition-colors"
+                    className="max-md:hidden text-xs font-bold text-red-500 hover:text-red-400 uppercase tracking-wide transition-colors"
                   >
                     Delete
                   </button>
@@ -174,7 +174,7 @@ export default function SellersClient({
       {/* MODAL 1: BORRADO SEGURO (Escribir DELETE)   */}
       {/* ========================================= */}
       {deleteModalOpen && sellerToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 hidden md:flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
           <div className="bg-[#1a1a1a] border border-red-900/50 rounded-xl p-8 max-w-md w-full shadow-2xl">
             <h3 className="text-2xl font-black uppercase text-white mb-2">Delete Seller?</h3>
             <p className="text-gray-400 text-sm mb-6">

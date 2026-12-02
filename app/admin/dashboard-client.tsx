@@ -175,7 +175,7 @@ function PropertyMobileCard({ property }: { property: any }) {
         </Link>
         <DeletePropertyButton
           id={property.id}
-          className="min-h-11 w-full inline-flex items-center justify-center rounded-md border border-[#2e3340] text-[11px] font-bold uppercase text-red-400"
+          className="hidden md:inline-flex min-h-11 w-full items-center justify-center rounded-md border border-[#2e3340] text-[11px] font-bold uppercase text-red-400"
         />
       </div>
     </article>
@@ -255,7 +255,7 @@ function ContractMobileCard({
         <button
           type="button"
           onClick={onDelete}
-          className="min-h-11 rounded-md border border-[#2e3340] text-[11px] font-bold uppercase text-[#f87171]"
+          className="hidden md:inline-flex min-h-11 rounded-md border border-[#2e3340] text-[11px] font-bold uppercase text-[#f87171]"
         >
           Delete
         </button>
