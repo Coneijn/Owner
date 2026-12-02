@@ -23,7 +23,7 @@ export default async function UserSettingsPage() {
       
       {/* NAVBAR */}
       <nav className="sticky top-0 z-50 w-full bg-[#1a1a1a] border-b border-gray-800 shadow-xl">
-        <div className="max-w-4xl mx-auto px-4 h-20 flex justify-between items-center">
+        <div className="max-w-4xl mx-auto px-4 min-h-20 py-3 flex flex-wrap items-center justify-between gap-y-2 md:h-20 md:py-0 md:flex-nowrap">
           <div className="flex items-center gap-3">
              <div className="relative w-8 h-8 rounded-full overflow-hidden border border-[#f8ed1a] bg-black">
                   <Image src="/logo.png" alt="Logo" fill className="object-cover" />
@@ -32,7 +32,7 @@ export default async function UserSettingsPage() {
               User <span className="text-[#f8ed1a]">Settings</span>
             </span>
           </div>
-          <div className="flex items-center gap-2 sm:gap-4">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-4 md:flex-nowrap">
             {/* ACTIVO: Personal Settings */}
             <Link href="/admin/user_settings" className="text-xs sm:text-sm font-bold text-[#f8ed1a] uppercase tracking-wide border border-[#f8ed1a]/50 bg-[#f8ed1a]/10 px-3 py-1.5 rounded-lg cursor-default pointer-events-none">
               🔒 Personal Settings

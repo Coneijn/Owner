@@ -121,10 +121,10 @@ export default function ActiveBuyersClient({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name, address, or phone..."
-            className="w-full bg-[#111318] border border-[#2e3340] rounded-lg py-2 pl-9 pr-3 text-[13px] text-white placeholder:text-[#4b5563] focus:outline-none focus:border-[#F8ED1A] transition-colors"
+            className="w-full bg-[#111318] border border-[#2e3340] rounded-lg py-2 pl-9 pr-3 text-base md:text-[13px] max-md:min-h-11 text-white placeholder:text-[#4b5563] focus:outline-none focus:border-[#F8ED1A] transition-colors"
           />
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <FilterPill
             active={filter === 'ALL'}
             onClick={() => setFilter('ALL')}
@@ -152,8 +152,69 @@ export default function ActiveBuyersClient({
         </div>
       </div>
 
+      <div className="md:hidden border-t border-[#2e3340] divide-y divide-white/[0.04]">
+        {paginatedRows.map((c) => {
+          const meta = STATUS_META[c.status];
+          return (
+            <article key={c.id} className="p-4 space-y-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-full bg-[#529E14] text-white font-bold text-[11px] flex items-center justify-center shrink-0">
+                  {c.buyer.initials}
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[14px] font-bold text-white">{c.buyer.name}</div>
+                  {c.buyer.phone && (
+                    <div className="text-[12px] text-[#8892a4]">📞 {c.buyer.phone}</div>
+                  )}
+                </div>
+              </div>
+              <div className="text-[12px] text-[#8892a4]">
+                {c.property
+                  ? `${c.property.address} · ${c.property.zipCode} · ${c.property.bedrooms}bd/${c.property.bathrooms}ba`
+                  : 'No property'}
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-[12px]">
+                <div>
+                  <div className="text-[10px] uppercase text-[#4b5563]">Balance</div>
+                  <div className="font-bold text-[#F8ED1A]">{formatMoney(c.balance)}</div>
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase text-[#4b5563]">Monthly</div>
+                  <div className="font-bold text-white">{formatMoney(c.monthlyPayment)}</div>
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase text-[#4b5563]">Next due</div>
+                  <div className={`font-bold ${c.status === 'LATE' ? 'text-[#f87171]' : c.status === 'DUE' ? 'text-[#F8ED1A]' : 'text-[#34d399]'}`}>
+                    {formatShortDate(c.nextDueDate)}
+                    {c.status === 'LATE' ? ` (${c.daysLate}d late)` : ''}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase text-[#4b5563]">Status</div>
+                  <span className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-1 rounded-full uppercase ${meta.pill}`}>
+                    <span className={`w-1.5 h-1.5 rounded-full ${meta.dot}`} />
+                    {meta.label}
+                  </span>
+                </div>
+              </div>
+              <Link
+                href={`/admin/agreements/${c.id}?type=LOAN`}
+                className="min-h-11 inline-flex w-full items-center justify-center rounded-md border border-[#2e3340] text-[12px] font-semibold text-[#F8ED1A]"
+              >
+                {c.status === 'LATE' ? 'Contact' : 'View'}
+              </Link>
+            </article>
+          );
+        })}
+        {rows.length === 0 && (
+          <div className="text-center py-12 text-[#8892a4] text-[12px]">
+            No buyers match the current search or filter.
+          </div>
+        )}
+      </div>
+
       {/* Table */}
-      <div className="overflow-x-auto border-t border-[#2e3340]">
+      <div className="hidden md:block overflow-x-auto border-t border-[#2e3340]">
         <table className="w-full border-collapse">
           <thead>
             <tr>
@@ -291,7 +352,7 @@ export default function ActiveBuyersClient({
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between px-5 py-3 border-t border-[#2e3340] bg-[#111318]/40">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between px-5 py-3 border-t border-[#2e3340] bg-[#111318]/40">
           <span className="text-[11px] text-[#8892a4]">
             Showing{' '}
             <span className="font-bold text-white">{startIndex + 1}</span> to{' '}
@@ -304,14 +365,14 @@ export default function ActiveBuyersClient({
             <button
               onClick={() => handlePageChange(currentPage - 1)}
               disabled={currentPage === 1}
-              className="px-3 py-1 text-[10px] font-bold uppercase rounded-md bg-[#111318] border border-[#2e3340] text-[#8892a4] hover:border-[#F8ED1A] hover:text-[#F8ED1A] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              className="px-3 py-1 max-md:min-h-11 max-md:px-4 text-[10px] font-bold uppercase rounded-md bg-[#111318] border border-[#2e3340] text-[#8892a4] hover:border-[#F8ED1A] hover:text-[#F8ED1A] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
               Prev
             </button>
             <button
               onClick={() => handlePageChange(currentPage + 1)}
               disabled={currentPage === totalPages}
-              className="px-3 py-1 text-[10px] font-bold uppercase rounded-md bg-[#111318] border border-[#2e3340] text-[#8892a4] hover:border-[#F8ED1A] hover:text-[#F8ED1A] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              className="px-3 py-1 max-md:min-h-11 max-md:px-4 text-[10px] font-bold uppercase rounded-md bg-[#111318] border border-[#2e3340] text-[#8892a4] hover:border-[#F8ED1A] hover:text-[#F8ED1A] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             >
               Next
             </button>
@@ -337,7 +398,7 @@ function FilterPill({
   return (
     <button
       onClick={onClick}
-      className={`px-3 py-1.5 rounded-lg text-[12px] font-semibold whitespace-nowrap transition-colors border ${
+      className={`max-md:min-h-11 px-3 py-1.5 rounded-lg text-[12px] font-semibold whitespace-nowrap transition-colors border ${
         active
           ? 'border-[#F8ED1A] text-[#F8ED1A] bg-[rgba(248,237,26,.05)]'
           : 'border-[#2e3340] text-[#8892a4] hover:text-white'

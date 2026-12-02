@@ -243,7 +243,7 @@ export default async function AdminDashboard() {
         </div>
         <Link
           href="/admin/properties/new"
-          className="bg-[#F8ED1A] hover:bg-[#e6dc10] text-black px-4 py-2.5 rounded-lg font-bold uppercase tracking-wide text-[12px] transition-all shrink-0"
+          className="inline-flex items-center bg-[#F8ED1A] hover:bg-[#e6dc10] text-black px-4 py-2.5 max-md:min-h-11 rounded-lg font-bold uppercase tracking-wide text-[12px] transition-all shrink-0"
         >
           + New Property
         </Link>
@@ -253,7 +253,7 @@ export default async function AdminDashboard() {
       <AlertBanner alerts={alerts} />
 
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
+      <div className="grid grid-cols-1 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
         <StatCard
           title="Monthly Revenue"
           value={formatMoney(monthlyIncomeGenerated)}
@@ -320,7 +320,7 @@ function StatCard({
           <dt className="text-[9px] font-bold text-[#8892a4] uppercase tracking-[0.8px]">
             {title}
           </dt>
-          <dd className={`mt-1 text-xl font-black truncate ${color}`}>{value}</dd>
+          <dd className={`mt-1 text-xl font-black md:truncate ${color}`}>{value}</dd>
         </div>
       </div>
     </div>

@@ -3,7 +3,13 @@
 import { useState } from 'react';
 import { deleteProperty } from '@/lib/actions';
 
-export default function DeletePropertyButton({ id }: { id: string }) {
+export default function DeletePropertyButton({
+  id,
+  className,
+}: {
+  id: string;
+  className?: string;
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const [confirmationWord, setConfirmationWord] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
@@ -24,7 +30,10 @@ export default function DeletePropertyButton({ id }: { id: string }) {
       {/* Botón inicial (Trigger) */}
       <button 
         onClick={() => setIsOpen(true)} 
-        className="text-red-500 hover:text-red-400 ml-2 font-bold uppercase text-xs tracking-wide"
+        className={
+          className ??
+          'text-red-500 hover:text-red-400 ml-2 font-bold uppercase text-xs tracking-wide'
+        }
       >
         Delete
       </button>
