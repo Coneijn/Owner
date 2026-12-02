@@ -2,10 +2,24 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { signOut } from '@/auth';
 
-export default function AdminTopNav({ session }: { session: any }) {
+type AdminSession = {
+  user?: {
+    name?: string | null;
+    email?: string | null;
+  } | null;
+} | null;
+
+export default function AdminTopNav({
+  session,
+  menuButton,
+}: {
+  session: AdminSession;
+  menuButton?: React.ReactNode;
+}) {
   return (
     <nav className="bg-[#0d1117] border-b border-[#2a2d38] sticky top-0 z-50 h-[60px]">
-      <div className="flex items-center h-full px-6">
+      <div className="flex items-center h-full px-3 md:px-6">
+        {menuButton}
         <Link
           href="/admin"
           className="flex items-center gap-2.5 pr-4 border-r border-[#2a2d38] mr-4 shrink-0"
@@ -13,7 +27,7 @@ export default function AdminTopNav({ session }: { session: any }) {
           <div className="relative w-8 h-8 rounded-full overflow-hidden border-2 border-[#F8ED1A]">
             <Image src="/logo.png" alt="Logo" fill className="object-cover" />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-2">
             <span className="text-white text-[15px] font-black uppercase tracking-tight">
               Admin <span className="text-[#F8ED1A]">Panel</span>
             </span>
@@ -46,7 +60,7 @@ export default function AdminTopNav({ session }: { session: any }) {
               await signOut({ redirectTo: '/' });
             }}
           >
-            <button className="bg-transparent border border-[#2e3340] text-[#8892a4] hover:border-[#f87171] hover:text-[#f87171] px-3 py-1.5 rounded-md text-[11px] font-bold uppercase tracking-wide transition-colors">
+            <button className="bg-transparent border border-[#2e3340] text-[#8892a4] hover:border-[#f87171] hover:text-[#f87171] px-3 py-1.5 max-md:min-h-11 max-md:inline-flex max-md:items-center rounded-md text-[11px] font-bold uppercase tracking-wide transition-colors">
               Sign Out
             </button>
           </form>

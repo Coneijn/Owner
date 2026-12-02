@@ -112,7 +112,7 @@ export default function SeoImagesClient({ properties }: { properties: any[] }) {
     <div className="space-y-8 animate-in fade-in duration-300">
       
       {/* TABS DE FILTRADO */}
-      <div className="flex gap-6 border-b border-gray-800">
+      <div className="flex flex-wrap gap-6 border-b border-gray-800">
         <button
           onClick={() => setFilter('AVAILABLE')}
           className={`px-2 py-4 text-sm font-black uppercase tracking-wider transition-all duration-200 ${
@@ -131,7 +131,8 @@ export default function SeoImagesClient({ properties }: { properties: any[] }) {
               : 'text-gray-500 hover:text-gray-300'
           }`}
         >
-          Historical (Sold / Rented / Drafts)
+          <span className="md:hidden">Historical</span>
+          <span className="hidden md:inline">Historical (Sold / Rented / Drafts)</span>
         </button>
       </div>
       <SeoPropertySection 

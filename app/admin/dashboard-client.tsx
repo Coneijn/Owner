@@ -24,6 +24,185 @@ const formatDate = (date: any) => {
   }
 };
 
+function getContractParties(contract: any, isLease: boolean) {
+  const client = isLease
+    ? contract?.renters?.[0] ||
+      contract?.renter ||
+      contract?.buyers?.[0] ||
+      contract?.buyer
+    : contract?.buyers?.[0] || contract?.buyer;
+
+  const seller = contract?.property?.sellerProfile;
+
+  const isUnknown = isLease
+    ? !client?.RenterName
+    : !client?.firstName && !client?.lastName;
+
+  return { client, seller, isUnknown };
+}
+
+function assignPartyPath(contract: any, isLease: boolean) {
+  return `/admin/properties/${
+    contract?.propertyId || contract?.property?.id
+  }/assign?type=${isLease ? 'RENTED' : 'SOLD'}`;
+}
+
+function PropertyMobileCard({ property }: { property: any }) {
+  const isRent = property.isForRent;
+  const isSale = property.isForSale;
+
+  return (
+    <article className="p-4 space-y-3">
+      <div className="flex items-center gap-3">
+        <div className="h-12 w-12 flex-shrink-0 bg-[#111318] rounded-lg overflow-hidden border border-[#2e3340]">
+          {property.mainImage ? (
+            <img src={property.mainImage} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <div className="h-full w-full flex items-center justify-center text-[#4b5563] text-[10px]">
+              N/A
+            </div>
+          )}
+        </div>
+        <div className="min-w-0">
+          <div className="text-[14px] font-bold text-white">
+            {property.titleEn || property.titleEs}
+          </div>
+          <div className="text-[12px] text-[#8892a4]">{property.address}</div>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-2 text-[12px]">
+        {isSale && (
+          <span className="text-[#F8ED1A] font-bold">
+            Sale {formatMoney(property.price)}
+          </span>
+        )}
+        {isRent && (
+          <span className="text-[#60a5fa] font-bold">
+            Rent {formatMoney(property.monthlyRent)}/mo
+          </span>
+        )}
+        {!isSale && !isRent && (
+          <span className="text-[#4b5563] italic">Not configured</span>
+        )}
+      </div>
+
+      <div className="text-[12px] text-[#8892a4] space-y-1">
+        <div>
+          {property.sellerName || 'Dueño a Dueño Team'}
+          {property.sellerType ? ` · ${property.sellerType}` : ''}
+        </div>
+        <div>
+          {property.bedrooms} bd · {property.bathrooms} ba · {property.sqft} sqft
+          {property.lockboxCode ? ` · Lockbox ${property.lockboxCode}` : ''}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-3 gap-2">
+        <Link
+          href={`/propiedades/${property.slug}`}
+          target="_blank"
+          className="min-h-11 inline-flex items-center justify-center rounded-md border border-[#2e3340] text-[11px] font-bold uppercase text-[#8892a4]"
+        >
+          View
+        </Link>
+        <Link
+          href={`/admin/properties/${property.id}/edit`}
+          className="min-h-11 inline-flex items-center justify-center rounded-md border border-[#2e3340] text-[11px] font-bold uppercase text-[#60a5fa]"
+        >
+          Edit
+        </Link>
+        <DeletePropertyButton
+          id={property.id}
+          className="min-h-11 w-full inline-flex items-center justify-center rounded-md border border-[#2e3340] text-[11px] font-bold uppercase text-red-400"
+        />
+      </div>
+    </article>
+  );
+}
+
+function ContractMobileCard({
+  contract,
+  isLease,
+  onOpen,
+  onDelete,
+  onAssign,
+}: {
+  contract: any;
+  isLease: boolean;
+  onOpen: () => void;
+  onDelete: (event: React.MouseEvent) => void;
+  onAssign: () => void;
+}) {
+  const { client, seller, isUnknown } = getContractParties(contract, isLease);
+  const clientName = isLease
+    ? client?.RenterName || 'Unknown Tenant'
+    : client
+    ? `${client.firstName || 'Unknown'} ${client.lastName || 'Buyer'}`
+    : 'Unknown Buyer';
+
+  return (
+    <article className="p-4 space-y-3">
+      <div>
+        <div className="text-[14px] font-bold text-white">
+          {contract?.property?.titleEn || contract?.property?.titleEs || 'Property Name N/A'}
+        </div>
+        <div className="text-[12px] text-[#8892a4]">
+          {contract?.property?.address || 'Address N/A'}
+        </div>
+        <span
+          className={`mt-2 inline-flex px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider ${
+            contract?.type === 'LOAN'
+              ? 'bg-[#F8ED1A] text-black'
+              : 'bg-[#60a5fa] text-white'
+          }`}
+        >
+          {contract?.type || 'N/A'}
+        </span>
+      </div>
+
+      <div className="text-[12px] text-[#8892a4] space-y-1">
+        <div>Seller: {seller?.sellerName || 'Dueño a Dueño Team'}</div>
+        <div>
+          {isLease ? 'Tenant' : 'Buyer'}: {clientName}
+        </div>
+        <div className="text-white font-bold">
+          {isLease ? 'Rent: ' : 'Amt: '}
+          {formatMoney(contract?.totalAmount || contract?.monthlyRent || 0)}
+        </div>
+        <div>{contract?.isActive ? 'Active' : 'Inactive'} · Started {formatDate(contract?.startDate)}</div>
+      </div>
+
+      {isUnknown && (
+        <button
+          type="button"
+          onClick={onAssign}
+          className="min-h-11 w-full rounded-md bg-[#F8ED1A] text-black text-[11px] font-black uppercase"
+        >
+          Assign {isLease ? 'Tenant' : 'Buyer'}
+        </button>
+      )}
+
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={onOpen}
+          className="min-h-11 rounded-md border border-[#2e3340] text-[11px] font-bold uppercase text-[#F8ED1A]"
+        >
+          Open
+        </button>
+        <button
+          type="button"
+          onClick={onDelete}
+          className="min-h-11 rounded-md border border-[#2e3340] text-[11px] font-bold uppercase text-[#f87171]"
+        >
+          Delete
+        </button>
+      </div>
+    </article>
+  );
+}
+
 /* =========================================================
    PROPERTY SECTION
    ========================================================= */
@@ -68,7 +247,12 @@ const PropertySection = ({ title, items, icon, colorClass }: any) => {
 
       {isOpen && (
         <div className="border-t border-[#2e3340]">
-          <div className="overflow-x-auto">
+          <div className="md:hidden divide-y divide-white/[0.04]">
+            {currentItems.map((property: any) => (
+              <PropertyMobileCard key={property.id} property={property} />
+            ))}
+          </div>
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full border-collapse">
               <thead>
                 <tr>
@@ -245,7 +429,7 @@ const PropertySection = ({ title, items, icon, colorClass }: any) => {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between px-5 py-3 border-t border-[#2e3340] bg-[#111318]/40">
+            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between px-5 py-3 border-t border-[#2e3340] bg-[#111318]/40">
               <span className="text-[11px] text-[#8892a4]">
                 Showing{' '}
                 <span className="font-bold text-white">{startIndex + 1}</span> to{' '}
@@ -258,14 +442,14 @@ const PropertySection = ({ title, items, icon, colorClass }: any) => {
                 <button
                   onClick={() => handlePageChange(currentPage - 1)}
                   disabled={currentPage === 1}
-                  className="px-3 py-1 text-[10px] font-bold uppercase rounded-md bg-[#111318] border border-[#2e3340] text-[#8892a4] hover:border-[#F8ED1A] hover:text-[#F8ED1A] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  className="px-3 py-1 max-md:min-h-11 max-md:px-4 text-[10px] font-bold uppercase rounded-md bg-[#111318] border border-[#2e3340] text-[#8892a4] hover:border-[#F8ED1A] hover:text-[#F8ED1A] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
                   Prev
                 </button>
                 <button
                   onClick={() => handlePageChange(currentPage + 1)}
                   disabled={currentPage === totalPages}
-                  className="px-3 py-1 text-[10px] font-bold uppercase rounded-md bg-[#111318] border border-[#2e3340] text-[#8892a4] hover:border-[#F8ED1A] hover:text-[#F8ED1A] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  className="px-3 py-1 max-md:min-h-11 max-md:px-4 text-[10px] font-bold uppercase rounded-md bg-[#111318] border border-[#2e3340] text-[#8892a4] hover:border-[#F8ED1A] hover:text-[#F8ED1A] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
                   Next
                 </button>
@@ -314,9 +498,27 @@ const ContractSection = ({
     }
   };
 
+  const openAgreement = (contractId: string) => {
+    router.push(
+      `/admin/agreements/${contractId}?type=${isLease ? 'LEASE' : 'LOAN'}`
+    );
+  };
+
   return (
     <div className="bg-[#1c2030] border border-[#2e3340] rounded-xl overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="md:hidden divide-y divide-white/[0.04]">
+        {contracts.map((contract: any) => (
+          <ContractMobileCard
+            key={contract.id}
+            contract={contract}
+            isLease={isLease}
+            onOpen={() => openAgreement(contract.id)}
+            onDelete={(event) => handleDelete(event, contract.id)}
+            onAssign={() => router.push(assignPartyPath(contract, isLease))}
+          />
+        ))}
+      </div>
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full border-collapse">
           <thead>
             <tr>
@@ -342,29 +544,15 @@ const ContractSection = ({
           </thead>
           <tbody>
             {contracts.map((contract: any) => {
-              const client = isLease
-                ? contract?.renters?.[0] ||
-                  contract?.renter ||
-                  contract?.buyers?.[0] ||
-                  contract?.buyer
-                : contract?.buyers?.[0] || contract?.buyer;
-
-              const seller = contract?.property?.sellerProfile;
-
-              const isUnknown = isLease
-                ? !client?.RenterName
-                : !client?.firstName && !client?.lastName;
+              const { client, seller, isUnknown } = getContractParties(
+                contract,
+                isLease
+              );
 
               return (
                 <tr
                   key={contract.id}
-                  onClick={() =>
-                    router.push(
-                      `/admin/agreements/${contract.id}?type=${
-                        isLease ? 'LEASE' : 'LOAN'
-                      }`
-                    )
-                  }
+                  onClick={() => openAgreement(contract.id)}
                   className="hover:bg-white/[0.03] transition-colors cursor-pointer"
                 >
                   {/* Property + Type */}
@@ -434,11 +622,7 @@ const ContractSection = ({
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
-                            router.push(
-                              `/admin/properties/${
-                                contract?.propertyId || contract?.property?.id
-                              }/assign?type=${isLease ? 'RENTED' : 'SOLD'}`
-                            );
+                            router.push(assignPartyPath(contract, isLease));
                           }}
                           className="mt-1 w-fit bg-[#F8ED1A] text-black text-[10px] font-black px-2 py-0.5 rounded uppercase hover:bg-[#e6dc10] transition-colors tracking-wide"
                         >
@@ -631,7 +815,7 @@ export default function DashboardClient({
               placeholder="Search properties by title, address, or zip code..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-[#111318] border border-[#2e3340] text-white rounded-lg py-3 pl-11 pr-4 text-[13px] focus:outline-none focus:border-[#F8ED1A] transition-colors placeholder:text-[#4b5563]"
+              className="w-full bg-[#111318] border border-[#2e3340] text-white rounded-lg py-3 pl-11 pr-4 text-base md:text-[13px] max-md:min-h-11 focus:outline-none focus:border-[#F8ED1A] transition-colors placeholder:text-[#4b5563]"
             />
           </div>
 
@@ -710,7 +894,7 @@ function TabButton({
   return (
     <button
       onClick={onClick}
-      className={`pb-3 px-2 text-[12px] font-black uppercase tracking-wider transition-colors border-b-[3px] -mb-px flex items-center gap-2 ${
+      className={`min-h-11 md:min-h-0 pb-3 px-3 md:px-2 text-[12px] font-black uppercase tracking-wider transition-colors border-b-[3px] -mb-px flex items-center gap-2 ${
         active
           ? 'text-[#F8ED1A] border-[#F8ED1A]'
           : 'text-[#8892a4] border-transparent hover:text-white'

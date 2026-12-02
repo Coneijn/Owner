@@ -204,7 +204,7 @@ export default async function RelationsAdminPage() {
               </form>
             </div>
             
-            <div className="overflow-hidden rounded-xl border border-white/10 bg-black/20 shadow-2xl">
+            <div className="overflow-x-auto rounded-xl border border-white/10 bg-black/20 shadow-2xl">
               <table className="min-w-full divide-y divide-white/10">
                 <thead className="bg-black/40">
                   <tr>

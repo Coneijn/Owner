@@ -220,7 +220,7 @@ export default async function AgreementDetailsPage(props: { params: Promise<{ id
 
         {/* Payments Table */}
         <div className="bg-[#1a1a1a] border border-gray-800 rounded-xl shadow-xl overflow-hidden mt-8">
-          <div className="p-6 border-b border-gray-800 flex justify-between items-center bg-gray-900/50">
+          <div className="p-6 border-b border-gray-800 flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-0 bg-gray-900/50">
             <h2 className="text-sm font-black text-white uppercase tracking-widest">Payment Schedule & History</h2>
             <span className="text-xs text-gray-400 font-bold">{payments.length} Records</span>
             <ExtraordinaryPaymentModal agreementId={agreement.id} agreementType={type as 'LOAN' | 'LEASE'} />
