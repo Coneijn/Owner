@@ -23,7 +23,7 @@ export default function DeletePostButton({ id }: { id: string }) {
       type="button"
       onClick={handleDelete}
       disabled={isDeleting}
-      className="text-red-500 hover:text-red-400 font-bold uppercase text-xs tracking-wide border border-red-900/50 hover:border-red-500 px-4 py-2 rounded transition-all"
+      className="max-md:hidden text-red-500 hover:text-red-400 font-bold uppercase text-xs tracking-wide border border-red-900/50 hover:border-red-500 px-4 py-2 rounded transition-all"
     >
       {isDeleting ? 'Deleting...' : 'Delete Post'}
     </button>

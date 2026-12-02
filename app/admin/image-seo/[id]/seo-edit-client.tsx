@@ -147,7 +147,7 @@ export default function SeoEditClient({ property, saveAction }: { property: any,
                              </button>
 
                              {/* Boton Borrar (Rojo) */}
-                             <button type="button" onClick={() => handleDeleteImage(img.id)} className="absolute top-2 right-2 bg-red-600 hover:bg-red-500 text-white p-1.5 rounded transition-colors shadow-md">
+                             <button type="button" onClick={() => handleDeleteImage(img.id)} className="max-md:hidden absolute top-2 right-2 bg-red-600 hover:bg-red-500 text-white p-1.5 rounded transition-colors shadow-md">
                                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
                                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
                                  </svg>
@@ -181,7 +181,7 @@ export default function SeoEditClient({ property, saveAction }: { property: any,
                                  </svg>
                              </button>
 
-                             <button type="button" onClick={() => handleDeleteImage(img.id)} className="absolute top-2 right-2 bg-red-600 hover:bg-red-500 text-white p-1.5 rounded transition-colors shadow-md">
+                             <button type="button" onClick={() => handleDeleteImage(img.id)} className="max-md:hidden absolute top-2 right-2 bg-red-600 hover:bg-red-500 text-white p-1.5 rounded transition-colors shadow-md">
                                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
                                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
                                  </svg>
