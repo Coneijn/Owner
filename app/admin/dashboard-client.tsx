@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import DeletePropertyButton from '@/app/components/ui/delete-button';
 import { deleteAgreement } from '@/lib/actions';
+import { calculateEstimatedPayment } from '@/lib/utils';
 
 const formatMoney = (amount: number | unknown) => {
   return new Intl.NumberFormat('en-US', {
@@ -47,9 +48,69 @@ function assignPartyPath(contract: any, isLease: boolean) {
   }/assign?type=${isLease ? 'RENTED' : 'SOLD'}`;
 }
 
+function CardStat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="min-w-0">
+      <div className="text-[10px] font-bold uppercase tracking-[0.6px] text-[#8892a4]">
+        {label}
+      </div>
+      <div className="text-[15px] font-bold leading-tight text-white break-words">
+        {value}
+      </div>
+    </div>
+  );
+}
+
+function PropertyLockbox({ code }: { code?: string | null }) {
+  const [copied, setCopied] = useState(false);
+
+  if (!code) {
+    return <CardStat label="Lockbox" value="-" />;
+  }
+
+  const copyCode = () => {
+    navigator.clipboard.writeText(code).then(() => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    }).catch(() => {
+      setCopied(false);
+    });
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={copyCode}
+      className="min-h-11 min-w-0 text-left"
+    >
+      <div className="text-[10px] font-bold uppercase tracking-[0.6px] text-[#F8ED1A]">
+        {copied ? 'Copied' : 'Lockbox'}
+      </div>
+      <div className="font-mono text-[18px] font-bold leading-tight text-[#F8ED1A] break-all whitespace-normal select-all">
+        {code}
+      </div>
+    </button>
+  );
+}
+
+function propertyMonthlyPayment(property: any) {
+  if (property.isForSale) {
+    return calculateEstimatedPayment(
+      Number(property.price) || 0,
+      Number(property.downPayment) || 0,
+      Number(property.taxes) || 0,
+      Number(property.insurance) || 0,
+      Number(property.interestRate) || 0
+    );
+  }
+  if (property.isForRent) return Number(property.monthlyRent) || 0;
+  return null;
+}
+
 function PropertyMobileCard({ property }: { property: any }) {
   const isRent = property.isForRent;
   const isSale = property.isForSale;
+  const monthly = propertyMonthlyPayment(property);
 
   return (
     <article className="p-4 space-y-3">
@@ -68,35 +129,35 @@ function PropertyMobileCard({ property }: { property: any }) {
             {property.titleEn || property.titleEs}
           </div>
           <div className="text-[12px] text-[#8892a4]">{property.address}</div>
+          <div className="text-[12px] text-[#8892a4]">
+            {property.bedrooms} bd · {property.bathrooms} ba · {property.sqft} sqft
+          </div>
+          <div className="text-[12px] text-[#8892a4]">
+            {property.sellerName || 'Dueño a Dueño Team'}
+            {property.sellerType ? ` · ${property.sellerType}` : ''}
+          </div>
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2 text-[12px]">
-        {isSale && (
-          <span className="text-[#F8ED1A] font-bold">
-            Sale {formatMoney(property.price)}
-          </span>
-        )}
-        {isRent && (
-          <span className="text-[#60a5fa] font-bold">
-            Rent {formatMoney(property.monthlyRent)}/mo
-          </span>
-        )}
-        {!isSale && !isRent && (
-          <span className="text-[#4b5563] italic">Not configured</span>
-        )}
+      <div className="grid grid-cols-2 gap-x-3 gap-y-2">
+        <CardStat label="Price" value={isSale ? formatMoney(property.price) : '-'} />
+        <CardStat label="Down" value={isSale ? formatMoney(property.downPayment) : '-'} />
+        <CardStat
+          label="Monthly"
+          value={monthly == null ? '-' : `${formatMoney(monthly)}/mo`}
+        />
+        <PropertyLockbox code={property.lockboxCode} />
       </div>
 
-      <div className="text-[12px] text-[#8892a4] space-y-1">
-        <div>
-          {property.sellerName || 'Dueño a Dueño Team'}
-          {property.sellerType ? ` · ${property.sellerType}` : ''}
+      {isRent && isSale && (
+        <div className="text-[12px] text-[#60a5fa] font-bold">
+          Rent {formatMoney(property.monthlyRent)}/mo
         </div>
-        <div>
-          {property.bedrooms} bd · {property.bathrooms} ba · {property.sqft} sqft
-          {property.lockboxCode ? ` · Lockbox ${property.lockboxCode}` : ''}
-        </div>
-      </div>
+      )}
+
+      {!isSale && !isRent && (
+        <div className="text-[12px] text-[#4b5563] italic">Not configured</div>
+      )}
 
       <div className="grid grid-cols-3 gap-2">
         <Link
