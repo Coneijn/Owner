@@ -2,6 +2,9 @@ import { headers } from 'next/headers';
 import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import prisma from '@/prisma/client';
+import { isOperatorStripeEvent } from '@/lib/operator-billing';
+import { createOperatorWebhookDeps, handleOperatorStripeEvent } from '@/lib/operator-stripe-webhook';
+import { constructStripeEvent } from '@/lib/stripe-webhook';
 
 // 1. Corrección: Usar la versión de API que exige TypeScript
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
@@ -18,14 +21,24 @@ export async function POST(req: Request) {
   let event: Stripe.Event;
 
   try {
-    event = stripe.webhooks.constructEvent(
-      body,
-      signature,
-      process.env.STRIPE_WEBHOOK_SECRET!
-    );
-  } catch (error: any) {
-    console.error(`Error de firma de webhook: ${error.message}`);
-    return NextResponse.json({ error: `Webhook Error: ${error.message}` }, { status: 400 });
+    event = constructStripeEvent(body, signature, process.env.STRIPE_WEBHOOK_SECRET, stripe);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'invalid signature';
+    console.error(`Error de firma de webhook: ${message}`);
+    return NextResponse.json({ error: `Webhook Error: ${message}` }, { status: 400 });
+  }
+
+  if (isOperatorStripeEvent(event)) {
+    try {
+      const result = await handleOperatorStripeEvent(event, createOperatorWebhookDeps(stripe));
+      if (!result.ok) {
+        return NextResponse.json({ error: result.error }, { status: 500 });
+      }
+    } catch (error) {
+      console.error('Operator Stripe webhook failed:', error);
+      return NextResponse.json({ error: 'operator_webhook_failed' }, { status: 500 });
+    }
+    return NextResponse.json({ received: true });
   }
 
   // Manejar el evento de pago exitoso
