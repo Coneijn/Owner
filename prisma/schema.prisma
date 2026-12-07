@@ -651,6 +651,17 @@ model UserProgress {
   @@unique([userId, nodeId])
 }
 
+// Idempotency log for the /operators Stripe paywall. One row per Stripe event id.
+model OperatorStripeEvent {
+  id          String    @id
+  type        String
+  status      String
+  createdAt   DateTime  @default(now())
+  processedAt DateTime?
+
+  @@index([status])
+}
+
 // --- Enums ---
 enum Role {
   ADMIN

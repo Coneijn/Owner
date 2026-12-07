@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import Header from '@/app/components/Header';
-import OperatorApplicationForm from './application-form';
+import OperatorCheckoutButton from './checkout-button';
 import TerritoryMap from './territory-map';
 import { OPERATORS_COPY, type Lang, type OperatorsCopy } from './copy';
 import { formatOperatorCount, getOperatorStats, type OperatorStats } from './stats';
@@ -68,7 +68,7 @@ export default async function OperatorsPage({ searchParams }: PageProps) {
       <HowItWorks t={t} />
       <Included t={t} />
       <Territories t={t} lang={lang} />
-      <Pricing t={t} />
+      <Pricing t={t} lang={lang} />
       <WhoItsFor t={t} />
       <Faq t={t} />
       <Apply t={t} lang={lang} />
@@ -104,13 +104,17 @@ export default async function OperatorsPage({ searchParams }: PageProps) {
       </footer>
 
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-[70] p-3 bg-[#0a0f1c]/90 backdrop-blur border-t border-gray-800">
-        <a href="#aplicar" className="flex items-center justify-between bg-[#f8ed1a] text-black rounded-full pl-6 pr-2 py-2">
+        <OperatorCheckoutButton
+          lang={lang}
+          wrapperClassName="block"
+          className="flex w-full items-center justify-between bg-[#f8ed1a] text-black rounded-full pl-6 pr-2 py-2 disabled:opacity-60"
+        >
           <span>
             <span className="block font-black uppercase tracking-tight leading-tight">{t.claim}</span>
             <span className="block text-xs font-medium">{t.stickyPrice}</span>
           </span>
           <span className="w-11 h-11 rounded-full bg-black text-[#f8ed1a] flex items-center justify-center font-black text-xl">→</span>
-        </a>
+        </OperatorCheckoutButton>
       </div>
     </div>
   );
@@ -140,9 +144,12 @@ function Hero({ t, lang, stats }: { t: OperatorsCopy; lang: Lang; stats: Operato
             <span className="text-gray-400">{t.heroBodyNote}</span>
           </p>
           <div className="mt-8 flex flex-col sm:flex-row gap-3">
-            <a href="#aplicar" className="bg-[#f8ed1a] text-black font-black uppercase tracking-tight rounded-full px-8 py-4 text-center hover:scale-105 transition shadow-[0_0_0_1px_rgba(248,237,26,0.35),0_20px_60px_-20px_rgba(248,237,26,0.35)]">
+            <OperatorCheckoutButton
+              lang={lang}
+              className="bg-[#f8ed1a] text-black font-black uppercase tracking-tight rounded-full px-8 py-4 text-center hover:scale-105 transition shadow-[0_0_0_1px_rgba(248,237,26,0.35),0_20px_60px_-20px_rgba(248,237,26,0.35)] disabled:opacity-60 disabled:hover:scale-100"
+            >
               {t.claimArrow}
-            </a>
+            </OperatorCheckoutButton>
             <a href="#como" className="border border-gray-600 hover:border-white rounded-full px-8 py-4 text-center font-bold">
               {t.howCta}
             </a>
@@ -190,9 +197,13 @@ function Hero({ t, lang, stats }: { t: OperatorsCopy; lang: Lang; stats: Operato
                   ))}
                 </div>
               )}
-              <a href="#aplicar" className="mt-4 block text-center bg-[#f8ed1a] text-black font-black uppercase rounded-full py-3">
+              <OperatorCheckoutButton
+                lang={lang}
+                wrapperClassName="mt-4 block"
+                className="w-full text-center bg-[#f8ed1a] text-black font-black uppercase rounded-full py-3 disabled:opacity-60"
+              >
                 {t.claimShort}
-              </a>
+              </OperatorCheckoutButton>
             </div>
           </div>
         </div>
@@ -319,7 +330,7 @@ function Territories({ t, lang }: { t: OperatorsCopy; lang: Lang }) {
   );
 }
 
-function Pricing({ t }: { t: OperatorsCopy }) {
+function Pricing({ t, lang }: { t: OperatorsCopy; lang: Lang }) {
   return (
     <section id="precio" className="border-y border-gray-800 bg-[#121826] bg-[radial-gradient(rgba(248,237,26,0.08)_1px,transparent_1px)] [background-size:22px_22px] scroll-mt-24">
       <div className="max-w-7xl mx-auto px-4 py-20 md:py-28">
@@ -350,9 +361,13 @@ function Pricing({ t }: { t: OperatorsCopy }) {
                 <li key={item} className="flex gap-3"><span className="font-black">✓</span> {item}</li>
               ))}
             </ul>
-            <a href="#aplicar" className="mt-8 block text-center bg-black text-[#f8ed1a] font-black uppercase rounded-full py-4 hover:scale-[1.02] transition">
-              {t.applyNow}
-            </a>
+            <OperatorCheckoutButton
+              lang={lang}
+              wrapperClassName="mt-8 block"
+              className="w-full text-center bg-black text-[#f8ed1a] font-black uppercase rounded-full py-4 hover:scale-[1.02] transition disabled:opacity-60 disabled:hover:scale-100"
+            >
+              {t.payNow}
+            </OperatorCheckoutButton>
           </div>
         </div>
         <p className="mt-6 text-center text-xs text-gray-500">{t.priceNote}</p>
@@ -419,7 +434,34 @@ function Apply({ t, lang }: { t: OperatorsCopy; lang: Lang }) {
           <p className="mt-5 text-gray-300 text-lg max-w-md">{t.applyBody}</p>
           <Image src="/operators/frog-apply.png" alt="" width={256} height={256} className="mt-8 w-48 md:w-64 h-auto" />
         </div>
-        <OperatorApplicationForm lang={lang} copy={t.form} />
+        <div id="pagar" className="rounded-[2rem] bg-[#121826] border border-[#f8ed1a]/50 p-6 md:p-8 shadow-[0_0_0_1px_rgba(248,237,26,0.35),0_20px_60px_-20px_rgba(248,237,26,0.35)]">
+          <div className="text-xs font-mono font-bold uppercase tracking-widest text-gray-400">{t.paywall.dueToday}</div>
+          <div className="mt-2 text-5xl md:text-6xl font-black tracking-tighter">$10,000</div>
+          <ul className="mt-4 space-y-2 text-sm text-gray-200">
+            {t.oneTimeItems.map((item) => (
+              <li key={item} className="flex gap-2"><span className="text-[#f8ed1a] font-black">✓</span> {item}</li>
+            ))}
+          </ul>
+          <div className="mt-6 text-xs font-mono font-bold uppercase tracking-widest text-[#f8ed1a]">{t.paywall.thenLabel}</div>
+          <div className="mt-1 flex items-end gap-1">
+            <span className="text-4xl font-black tracking-tighter">$99</span>
+            <span className="text-lg font-bold mb-1 text-gray-300">{t.paywall.perMonth}</span>
+          </div>
+          <ul className="mt-4 space-y-2 text-sm text-gray-200">
+            {t.monthlyItems.map((item) => (
+              <li key={item} className="flex gap-2"><span className="text-[#f8ed1a] font-black">✓</span> {item}</li>
+            ))}
+          </ul>
+          <p className="mt-5 text-sm text-gray-400">{t.paywall.collects}</p>
+          <OperatorCheckoutButton
+            lang={lang}
+            wrapperClassName="mt-6 block"
+            className="w-full bg-[#f8ed1a] text-black font-black uppercase tracking-tight rounded-full py-4 text-lg hover:scale-[1.01] transition disabled:opacity-60 disabled:hover:scale-100"
+          >
+            {t.paywall.submit}
+          </OperatorCheckoutButton>
+          <p className="mt-3 text-xs text-gray-500 text-center">{t.paywall.consent}</p>
+        </div>
       </div>
     </section>
   );
