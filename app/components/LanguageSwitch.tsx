@@ -1,16 +1,18 @@
 'use client';
 
 import { useSearchParams, usePathname, useRouter } from 'next/navigation';
+import { type SiteLang } from '@/lib/operators-lang';
+import { persistLangChoice } from './persist-lang';
 
-export default function LanguageSwitch() {
+export default function LanguageSwitch({ lang }: { lang: SiteLang }) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const { replace } = useRouter();
 
-  const currentLang = searchParams.get('lang') === 'en' ? 'en' : 'es';
-  const nextLang = currentLang === 'es' ? 'en' : 'es';
+  const nextLang: SiteLang = lang === 'es' ? 'en' : 'es';
 
   const toggleLanguage = () => {
+    persistLangChoice(nextLang);
     const params = new URLSearchParams(searchParams);
     params.set('lang', nextLang);
     replace(`${pathname}?${params.toString()}`);

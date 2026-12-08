@@ -1,31 +1,35 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { OPERATORS_COPY, type Lang } from '../copy';
+import { OPERATORS_COPY } from '../copy';
+import { operatorsPageMetadata } from '../metadata';
 import OperatorStatusPage from '../status-page';
 import { loadOperatorCheckoutReceipt } from '@/lib/operator-checkout-status';
+import { operatorsReturnHref } from '@/lib/operators-lang';
+import { operatorsPageLang } from '@/lib/operators-request-lang';
 
 type PageProps = {
   searchParams?: Promise<{ lang?: string; session_id?: string }>;
 };
 
-function resolveLang(lang?: string): Lang {
-  return lang === 'en' ? 'en' : 'es';
-}
-
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const params = await searchParams;
-  const t = OPERATORS_COPY[resolveLang(params?.lang)].success;
+  const { lang } = await operatorsPageLang('/operators/success', params?.lang);
+  const t = OPERATORS_COPY[lang].success;
   const receipt = params?.session_id ? await loadOperatorCheckoutReceipt(params.session_id) : null;
-  const title = receipt?.state === 'paid' ? t.title : t.pendingTitle;
-  return {
-    title: `${title} · Dueño a Dueño`,
-    robots: { index: false, follow: false },
-  };
+  const paid = receipt?.state === 'paid';
+  const title = `${paid ? t.title : t.pendingTitle} · Dueño a Dueño`;
+  const description = paid ? t.body : t.pendingBody;
+  return operatorsPageMetadata(lang, {
+    title,
+    description,
+    pathname: '/operators/success',
+    index: false,
+  });
 }
 
 export default async function OperatorSuccessPage({ searchParams }: PageProps) {
   const params = await searchParams;
-  const lang = resolveLang(params?.lang);
+  const { lang, linkLang } = await operatorsPageLang('/operators/success', params?.lang);
   const t = OPERATORS_COPY[lang].success;
   const receipt = params?.session_id ? await loadOperatorCheckoutReceipt(params.session_id) : null;
   const paid = receipt?.state === 'paid';
@@ -34,11 +38,12 @@ export default async function OperatorSuccessPage({ searchParams }: PageProps) {
   return (
     <OperatorStatusPage
       lang={lang}
+      linkLang={linkLang}
       title={paid ? t.title : t.pendingTitle}
       body={hello ? `${hello} ${paid ? t.body : t.pendingBody}` : (paid ? t.body : t.pendingBody)}
     >
       <Link
-        href={`/operators?lang=${lang}`}
+        href={operatorsReturnHref(lang, linkLang)}
         className="bg-[#f8ed1a] text-black font-black uppercase tracking-tight rounded-full px-8 py-4"
       >
         {t.back}

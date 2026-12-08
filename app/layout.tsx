@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import Script from "next/script"; 
+import Script from "next/script";
+import { Suspense } from "react";
+import { headers } from "next/headers";
 import "./globals.css";
 import ChatWidget from "./components/ChatWidget";
+import HtmlLangSync from "./components/HtmlLangSync";
 import Providers from "./components/Providers";
+import { HTML_LANG_HEADER } from "@/lib/operators-lang";
     
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -64,13 +68,15 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const htmlLang = (await headers()).get(HTML_LANG_HEADER) === 'en' ? 'en' : 'es';
+
   return (
-    <html lang="es"> 
+    <html lang={htmlLang}> 
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
@@ -166,6 +172,9 @@ export default function RootLayout({
         </noscript>
 
         
+        <Suspense fallback={null}>
+          <HtmlLangSync />
+        </Suspense>
         <Providers>
           {children}
         </Providers>

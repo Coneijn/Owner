@@ -83,7 +83,7 @@ export default function HomeHeader({ lang, activePage }: HeaderProps) {
                 </Link>
 
                 <div className="lg:hidden scale-90 origin-right">
-                    <LanguageSwitch />
+                    <LanguageSwitch lang={lang} />
                 </div>
 
                 <button 
@@ -95,7 +95,7 @@ export default function HomeHeader({ lang, activePage }: HeaderProps) {
             </div>
             
             <div className="hidden lg:block absolute top-1/2 translate-y-14 right-4 z-[70]">
-                 <div className="scale-90"><LanguageSwitch /></div>
+                 <div className="scale-90"><LanguageSwitch lang={lang} /></div>
             </div>
         </div>
       </header>
