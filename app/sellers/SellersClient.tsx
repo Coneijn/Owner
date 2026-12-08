@@ -62,7 +62,7 @@ export default function SellersClient() {
     <div className="min-h-screen bg-[#0d1117] py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-center">
       {/* Barra superior con el toggle de idioma */}
       <div className="w-full max-w-2xl flex justify-end mb-6">
-        <LanguageSwitch />
+        <LanguageSwitch lang={lang} />
       </div>
 
       <div className="w-full max-w-2xl mb-8 text-center">

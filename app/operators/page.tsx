@@ -5,37 +5,23 @@ import Header from '@/app/components/Header';
 import OperatorCheckoutButton from './checkout-button';
 import TerritoryMap from './territory-map';
 import { OPERATORS_COPY, type Lang, type OperatorsCopy } from './copy';
+import { operatorsPageMetadata } from './metadata';
 import { formatOperatorCount, getOperatorStats, type OperatorStats } from './stats';
+import { operatorsPageLang } from '@/lib/operators-request-lang';
 
 type PageProps = {
   searchParams?: Promise<{ lang?: string }>;
 };
 
-function resolveLang(lang?: string): Lang {
-  return lang === 'en' ? 'en' : 'es';
-}
-
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const params = await searchParams;
-  const lang = resolveLang(params?.lang);
+  const { lang } = await operatorsPageLang('/operators', params?.lang);
   const t = OPERATORS_COPY[lang];
 
-  return {
+  return operatorsPageMetadata(lang, {
     title: t.metaTitle,
     description: t.metaDescription,
-    alternates: {
-      canonical: '/operators',
-      languages: {
-        es: '/operators',
-        en: '/operators?lang=en',
-      },
-    },
-    openGraph: {
-      title: t.metaTitle,
-      description: t.metaDescription,
-      url: '/operators',
-    },
-  };
+  });
 }
 
 function Kicker({ children }: { children: React.ReactNode }) {
@@ -54,14 +40,14 @@ const TERRITORIES = [
 
 export default async function OperatorsPage({ searchParams }: PageProps) {
   const params = await searchParams;
-  const lang = resolveLang(params?.lang);
+  const { lang, linkLang } = await operatorsPageLang('/operators', params?.lang);
   const t = OPERATORS_COPY[lang];
   const stats = await getOperatorStats();
-  const withLang = (href: string) => `${href}?lang=${lang}`;
+  const withLang = (href: string) => `${href}?lang=${linkLang}`;
 
   return (
     <div className="min-h-screen bg-[#0a0f1c] text-white font-sans antialiased scroll-smooth">
-      <Header lang={lang} activePage="operators" />
+      <Header lang={lang} linkLang={linkLang} activePage="operators" />
 
       <Hero t={t} lang={lang} stats={stats} />
       <Proof t={t} lang={lang} stats={stats} />

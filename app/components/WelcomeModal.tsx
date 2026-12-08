@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { persistLangChoice } from "./persist-lang";
 
 export default function WelcomeModal() {
   const [isOpen, setIsOpen] = useState(false);
@@ -18,6 +19,7 @@ export default function WelcomeModal() {
   }, []);
 
   const handleLanguageSelect = (selectedLang: "en" | "es") => {
+    persistLangChoice(selectedLang);
     setLang(selectedLang);
     setStep(2);
   };

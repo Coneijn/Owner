@@ -105,7 +105,7 @@ export default async function LandingPageAnuncios(props: { searchParams: Promise
           </div>
 
           <div className="scale-90 origin-right">
-            <LanguageSwitch />
+            <LanguageSwitch lang={lang} />
           </div>
         </div>
       </header>
