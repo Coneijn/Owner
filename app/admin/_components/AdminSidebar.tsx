@@ -28,6 +28,7 @@ const sections: SideSection[] = [
       { label: 'Chat', icon: '💭', href: '/chat' },
       { label: 'Sellers', icon: '👥', href: '/admin/sellers' },
       { label: 'buyers', icon: '🛒', href: '/admin/buyers' },
+      { label: 'Applications', icon: '📝', href: '/admin/applications' },
       { label: 'Blog', icon: '📰', href: '/admin/blog' },
       {
         label: 'AI JSON',
