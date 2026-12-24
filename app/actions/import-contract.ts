@@ -3,7 +3,12 @@
 import prisma from "@/lib/prisma";
 import bcrypt from "bcrypt";
 import { revalidatePath } from "next/cache";
+import { getAdminUser } from "@/lib/admin-auth";
 export async function processContractImport(data: any) {
+  if (!(await getAdminUser())) {
+    return { success: false, error: "No autorizado" };
+  }
+
   try {
     const { propertyId, clientInfo, loanInfo, payments } = data;
 
@@ -103,6 +108,10 @@ export async function processContractImport(data: any) {
   }
 }
 export async function simulatePaymentsForLease(leaseId: string, count: number) {
+  if (!(await getAdminUser())) {
+    return { success: false, error: "No autorizado" };
+  }
+
   try {
     // 1. Buscar el pago PENDING más antiguo (el actual)
     const currentPayment = await prisma.rentalPayment.findFirst({
@@ -142,6 +151,10 @@ export async function simulatePaymentsForLease(leaseId: string, count: number) {
 }
 
 export async function simulatePaymentsForContract(contractId: string, count: number) {
+  if (!(await getAdminUser())) {
+    return { success: false, error: "No autorizado" };
+  }
+
   try {
     const contract = await prisma.contract.findUnique({ where: { id: contractId } });
     if (!contract) return { success: false, error: 'Contrato no encontrado.' };

@@ -3,6 +3,7 @@
 import prisma from '@/lib/prisma'
 import Papa from 'papaparse'
 import slugify from 'slugify'
+import { getAdminUser } from '@/lib/admin-auth'
 
 const parseNumber = (value: string | undefined): number | null => {
   if (!value) return null;
@@ -12,8 +13,12 @@ const parseNumber = (value: string | undefined): number | null => {
 };
 
 export async function importPropertiesFromCSV(csvContent: string) {
+  if (!(await getAdminUser())) {
+    return { success: false, error: 'No autorizado' };
+  }
+
   try {
-    const { data, errors } = Papa.parse<any>(csvContent, {
+    const { data, errors } = Papa.parse<Record<string, string>>(csvContent, {
       header: true,
       skipEmptyLines: true,
     });
