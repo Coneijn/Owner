@@ -9,6 +9,22 @@ import { PropertyStatus, PaymentStatus } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { SERVICE_FEE } from '@/lib/utils';
 import crypto from 'crypto';
+import { getAdminUser, getSessionUser } from '@/lib/admin-auth';
+import { issueDraftMediaToken, verifyDraftMediaToken } from '@/lib/draft-media-token';
+import { canUpdateDraftPropertyMedia, sellerRestrictedPropertyFields } from '@/lib/security-guards';
+
+async function sellerOwnsProperty(userId: string, propertyId: string) {
+  const seller = await prisma.sellerProfile.findUnique({
+    where: { userId },
+    select: { id: true },
+  });
+  if (!seller) return false;
+  const property = await prisma.property.findFirst({
+    where: { id: propertyId, sellerProfileId: seller.id },
+    select: { id: true },
+  });
+  return !!property;
+}
 
 // lib/actions.ts (Solo la función authenticate)
 export async function authenticate(
@@ -73,6 +89,13 @@ export async function authenticate(
 export async function deleteProperty(formData: FormData) {
   const id = formData.get('id') as string;
   const session = await auth(); // Obtenemos el usuario logueado
+  const user = session?.user;
+  if (!user) {
+    return { message: 'No autorizado' };
+  }
+  if (user.role !== 'ADMIN' && !(await sellerOwnsProperty(user.id, id))) {
+    return { message: 'No autorizado' };
+  }
   
   try {
     // 1. Buscamos la propiedad antes de eliminarla para guardar sus datos en el log
@@ -148,6 +171,11 @@ function parseStringOrNull(value: unknown): string | null {
 
 // --- CREATE SELLER PROFILE (NUEVO) ---
 export async function createSellerProfile(prevState: any, formData: FormData) {
+  const admin = await getAdminUser();
+  if (!admin) {
+    return { message: 'No autorizado' };
+  }
+
   const rawFormData = Object.fromEntries(formData.entries());
   
   try {
@@ -204,7 +232,26 @@ async function notifyAvailablePropertyWebhook(data: {
 
 // --- CREATE PROPERTY ---
 export async function createProperty(prevState: any, formData: FormData) {
+  const user = await getSessionUser();
+  if (!user) {
+    return { message: 'No autorizado' };
+  }
+  let sellerProfileIdForActor: string | null = null;
+  if (user.role !== 'ADMIN') {
+    const seller = await prisma.sellerProfile.findUnique({
+      where: { userId: user.id },
+      select: { id: true },
+    });
+    if (!seller) {
+      return { message: 'No autorizado' };
+    }
+    sellerProfileIdForActor = seller.id;
+  }
+
   const rawFormData = Object.fromEntries(formData.entries());
+  if (sellerProfileIdForActor) {
+    rawFormData.sellerProfileId = sellerProfileIdForActor;
+  }
   const mainImageObj = parseImageData(rawFormData.mainImageData);
   const galleryImagesArray = parseImageData(rawFormData.galleryImagesData) || [];
   const imagesToCreate = [];
@@ -358,7 +405,15 @@ export async function createProperty(prevState: any, formData: FormData) {
 
 // --- UPDATE MODIFICADO ---
 export async function updateProperty(prevState: any, formData: FormData) {
-  const id = formData.get('id') as string; 
+  const actor = await getSessionUser();
+  if (!actor) {
+    return { message: 'No autorizado' };
+  }
+
+  const id = formData.get('id') as string;
+  if (actor.role !== 'ADMIN' && !(await sellerOwnsProperty(actor.id, id))) {
+    return { message: 'No autorizado' };
+  } 
   const rawFormData = Object.fromEntries(formData.entries());
   const slugInput = rawFormData.slug as string;
   const sanitizedSlug = slugInput.trim().toLowerCase().replace(/\s+/g, '-');
@@ -415,7 +470,7 @@ export async function updateProperty(prevState: any, formData: FormData) {
 
     const currentProperty = await prisma.property.findUnique({
       where: { id },
-      select: { price: true, status: true } 
+      select: { price: true, status: true, sellerProfileId: true, isFeatured: true } 
     });
 
     const currentPriceNum = currentProperty?.price ? Number(currentProperty.price) : null;
@@ -448,13 +503,26 @@ export async function updateProperty(prevState: any, formData: FormData) {
     const statusInput = rawFormData.status as PropertyStatus;
     const isTransitioning = statusInput === 'SOLD' || statusInput === 'RENTED';
     const targetStatus = isTransitioning ? (currentProperty?.status || 'AVAILABLE') : statusInput;
+    const restrictedFields = sellerRestrictedPropertyFields(
+      actor.role,
+      {
+        sellerProfileId: currentProperty?.sellerProfileId ?? null,
+        isFeatured: currentProperty?.isFeatured ?? false,
+      },
+      {
+        sellerProfileId: rawFormData.sellerProfileId !== undefined
+          ? parseStringOrNull(rawFormData.sellerProfileId)
+          : currentProperty?.sellerProfileId ?? null,
+        isFeatured: rawFormData.isFeatured === 'on',
+      },
+    );
 
     const updatedProperty = await prisma.property.update({
       where: { id },
       data: {
         slug: sanitizedSlug,
         status: targetStatus,
-        isFeatured: rawFormData.isFeatured === 'on',
+        isFeatured: restrictedFields.isFeatured,
         isOffMarket: rawFormData.isOffMarket === 'on',
         isForSale: rawFormData.isForSale === 'on',
         isForRent: rawFormData.isForRent === 'on',
@@ -500,7 +568,7 @@ export async function updateProperty(prevState: any, formData: FormData) {
           create: imagesToCreate 
         },
         showSeller: rawFormData.showSeller === 'on',
-        sellerProfileId: rawFormData.sellerProfileId !== undefined ? parseStringOrNull(rawFormData.sellerProfileId) : undefined,
+        sellerProfileId: restrictedFields.sellerProfileId,
         emoji: parseStringOrNull(rawFormData.emoji),
         condition: parseStringOrNull(rawFormData.condition),
         commissionPct: parseDecimalOrNull(rawFormData.commissionPct),
@@ -558,6 +626,11 @@ export async function updateProperty(prevState: any, formData: FormData) {
 // --- ACTIONS PARA SELLERS (Agregar al final de lib/actions.ts) ---
 
 export async function deleteSellerProfile(formData: FormData) {
+  const admin = await getAdminUser();
+  if (!admin) {
+    return { success: false, message: 'No autorizado' };
+  }
+
   const id = formData.get('id') as string;
   try {
     await prisma.sellerProfile.delete({
@@ -572,6 +645,11 @@ export async function deleteSellerProfile(formData: FormData) {
 }
 
 export async function assignPropertiesToSeller(sellerId: string, propertyIds: string[]) {
+  const admin = await getAdminUser();
+  if (!admin) {
+    return { success: false, message: 'No autorizado' };
+  }
+
   try {
     // Filtramos IDs vacíos por seguridad
     const validPropertyIds = propertyIds.filter(id => id.trim() !== '');
@@ -599,6 +677,20 @@ export async function assignPropertiesToSeller(sellerId: string, propertyIds: st
 }
 // --- UPDATE SELLER PROFILE ---
 export async function updateSellerProfile(id: string, prevState: any, formData: FormData) {
+  const user = await getSessionUser();
+  if (!user) {
+    return { message: 'No autorizado' };
+  }
+  if (user.role !== 'ADMIN') {
+    const ownProfile = await prisma.sellerProfile.findUnique({
+      where: { userId: user.id },
+      select: { id: true },
+    });
+    if (!ownProfile || ownProfile.id !== id) {
+      return { message: 'No autorizado' };
+    }
+  }
+
   const rawFormData = Object.fromEntries(formData.entries());
   
   try {
@@ -672,15 +764,35 @@ export async function createDraftPropertyFromFunnel(data: any) {
       }
     });
 
-    return { success: true, propertyId: draftProperty.id };
+    return {
+      success: true,
+      propertyId: draftProperty.id,
+      draftToken: issueDraftMediaToken(draftProperty.id),
+    };
   } catch (error) {
     console.error("Error creating draft property:", error);
     return { success: false, message: "No se pudo guardar el borrador en la BD." };
   }
 }
 // 2. ACTUALIZAR EL BORRADOR CON FOTOS Y LOCKBOX
-export async function updateDraftPropertyMedia(propertyId: string, photos: any[], lockboxCode: string) {
+export async function updateDraftPropertyMedia(
+  propertyId: string,
+  photos: any[],
+  lockboxCode: string,
+  draftToken?: string,
+) {
   try {
+    const property = await prisma.property.findFirst({
+      where: { id: propertyId, status: PropertyStatus.DRAFT },
+      select: { status: true },
+    });
+    if (!canUpdateDraftPropertyMedia({
+      status: property?.status,
+      tokenValid: verifyDraftMediaToken(propertyId, draftToken),
+    })) {
+      return { success: false, message: 'No se pudieron actualizar las fotos del borrador.' };
+    }
+
     const mainImageUrl = photos && photos.length > 0 ? photos[0].url : "";
     const galleryUrls = photos && photos.length > 1 ? photos.slice(1).map((p: any) => p.url) : [];
 
@@ -1117,6 +1229,11 @@ export async function assignPropertyClient(
   }
 }// Agregar al final de lib/actions.ts
 export async function deleteAgreement(contractId: string, isLease: boolean) {
+  const admin = await getAdminUser();
+  if (!admin) {
+    return { success: false, message: 'No autorizado' };
+  }
+
   try {
     if (isLease) {
       await prisma.leaseAgreement.delete({
@@ -1138,6 +1255,11 @@ export async function deleteAgreement(contractId: string, isLease: boolean) {
 }
 // Agregar al final de lib/actions.ts
 export async function togglePaymentStatus(paymentId: string, currentStatus: PaymentStatus) {
+  const admin = await getAdminUser();
+  if (!admin) {
+    return { success: false, message: 'No autorizado' };
+  }
+
   try {
     const newStatus = currentStatus === 'PENDING' ? PaymentStatus.PAID : PaymentStatus.PENDING;
     const paidAt = newStatus === 'PAID' ? new Date() : null;

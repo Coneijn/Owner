@@ -80,6 +80,7 @@ export default function SellerFunnelModal({ isOpen, onClose, lang, prefillData }
   const [booked, setBooked] = useState(false);
   
   const [draftPropertyId, setDraftPropertyId] = useState<string | null>(null);
+  const [draftMediaToken, setDraftMediaToken] = useState<string | null>(null);
   const [isEditingDetails, setIsEditingDetails] = useState(false);
 
   const [data, setData] = useState({
@@ -121,9 +122,13 @@ export default function SellerFunnelModal({ isOpen, onClose, lang, prefillData }
         }));
         setStepId("property"); // Inician en property para revisar dirección
         setIsEditingDetails(false);
+        setDraftPropertyId(null);
+        setDraftMediaToken(null);
       } else {
         setStepId("property");
         setIsEditingDetails(true); // Si no hay prefill, empiezan editando
+        setDraftPropertyId(null);
+        setDraftMediaToken(null);
       }
     }
   }, [isOpen, prefillData]);
@@ -173,6 +178,7 @@ export default function SellerFunnelModal({ isOpen, onClose, lang, prefillData }
 
     if (result.success && result.propertyId) {
       setDraftPropertyId(result.propertyId);
+      setDraftMediaToken(result.draftToken ?? null);
     }
   } catch (error) {
     console.error("Error al guardar los datos:", error);
@@ -186,8 +192,8 @@ export default function SellerFunnelModal({ isOpen, onClose, lang, prefillData }
   const handleSubmitMedia = async () => {
       setLoading(true);
       try {
-          if (draftPropertyId) {
-             await updateDraftPropertyMedia(draftPropertyId, data.photos, data.accessCode);
+          if (draftPropertyId && draftMediaToken) {
+             await updateDraftPropertyMedia(draftPropertyId, data.photos, data.accessCode, draftMediaToken);
           }
       } catch(error) {
           console.error("Error al guardar media", error);

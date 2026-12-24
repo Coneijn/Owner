@@ -1,12 +1,19 @@
 'use server';
 
 import { prisma } from '@/lib/prisma';
+import { getAdminUser } from '@/lib/admin-auth';
 import bcrypt from 'bcryptjs';
+import type { Prisma } from '@prisma/client';
 
 // Definimos los tipos basados en tu schema.prisma
 export type UserProfileType = 'SELLER' | 'AGENT' | 'RENTER' | 'BUYER' | 'ADMIN' | 'STAFF';
 
 export async function createTestUser(testCode: string, userType: UserProfileType) {
+  const admin = await getAdminUser();
+  if (!admin) {
+    return { error: 'No autorizado' };
+  }
+
   if (!testCode || testCode.trim() === '') {
     return { error: 'El código identificador es requerido' };
   }
@@ -32,7 +39,7 @@ export async function createTestUser(testCode: string, userType: UserProfileType
     }
 
     // 2. Preparamos los datos base del usuario
-    let userData: any = {
+    const userData: Prisma.UserCreateInput = {
       email,
       password: hashedPassword,
       role: 'USER', // Por defecto todos son USER a menos que se cambie abajo
@@ -100,7 +107,7 @@ export async function createTestUser(testCode: string, userType: UserProfileType
       password: rawPassword 
     };
 
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error creando usuario de prueba:", error);
     return { error: 'Ocurrió un error al crear el usuario en la base de datos' };
   }

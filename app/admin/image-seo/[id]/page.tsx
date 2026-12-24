@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { notFound, redirect } from 'next/navigation';
+import { getAdminUser } from '@/lib/admin-auth';
 import SeoEditClient from './seo-edit-client';
 
 export default async function SeoEditPage(props: { params: Promise<{ id: string }> }) {
@@ -15,7 +16,15 @@ export default async function SeoEditPage(props: { params: Promise<{ id: string 
   if (!property) notFound();
 
   // 2. Normalizamos las imagenes con todos los campos de metadatos
-  const allImages: any[] = [];
+  const allImages: Array<{
+    id: string;
+    url: string;
+    altText: string;
+    title: string;
+    caption: string;
+    description: string;
+    isMain: boolean;
+  }> = [];
   property.images.forEach(img => {
     allImages.push({ 
       id: img.id, 
@@ -63,6 +72,7 @@ export default async function SeoEditPage(props: { params: Promise<{ id: string 
   // 3. Server Action integrada para procesar el formulario
   async function saveSeoData(formData: FormData) {
     'use server';
+    if (!(await getAdminUser())) redirect('/login');
     const propId = formData.get('id') as string;
     
     await prisma.property.update({

@@ -11,9 +11,29 @@ import {
   generateTwoFactorSecret, 
   generateQrFromSecret, 
   verifyTwoFactorToken 
-} from '@/lib/otp'; 
+} from '@/lib/otp';
+import { getAdminUser, getSessionUser } from '@/lib/admin-auth';
+
+async function requireAdminAction() {
+  const admin = await getAdminUser();
+  if (!admin) return { error: 'No autorizado' as const };
+  return null;
+}
 
 export async function updateAgentProfile(id: string, data: { agentImage: string }) {
+  const user = await getSessionUser();
+  if (!user) {
+    throw new Error('No autorizado');
+  }
+
+  const profile = await prisma.agentProfile.findUnique({
+    where: { id },
+    select: { userId: true },
+  });
+  if (!profile || (user.role !== 'ADMIN' && profile.userId !== user.id)) {
+    throw new Error('No autorizado');
+  }
+
   await prisma.agentProfile.update({
     where: { id },
     data: {
@@ -69,7 +89,8 @@ export async function changePassword(formData: FormData) {
 // 2. CREAR USUARIO 
 // ==========================================
 export async function createUser(formData: FormData) {
-  const session = await auth();
+  const unauthorized = await requireAdminAction();
+  if (unauthorized) return unauthorized;
   
   const name = formData.get('name') as string;
   const email = formData.get('email') as string;
@@ -142,12 +163,12 @@ export async function createUser(formData: FormData) {
 // 3. ELIMINAR USUARIO
 // ==========================================
 export async function deleteUser(userId: string) {
-  const session = await auth();
-  if (!session?.user?.email) return { error: 'No autorizado' };
+  const admin = await getAdminUser();
+  if (!admin) return { error: 'No autorizado' };
 
   try {
     const userToDelete = await prisma.user.findUnique({ where: { id: userId } });
-    if (userToDelete?.email === session.user.email) {
+    if (userToDelete?.email === admin.email) {
         return { error: 'No puedes eliminar tu propia cuenta desde aquí.' };
     }
 
@@ -166,6 +187,9 @@ export async function deleteUser(userId: string) {
 // 4. RESETEAR PASSWORD 
 // ==========================================
 export async function resetUserPassword(userId: string) {
+  const unauthorized = await requireAdminAction();
+  if (unauthorized) return unauthorized;
+
   const newRawPassword = Math.random().toString(36).slice(-8) + Math.floor(Math.random() * 100);
   const hashedPassword = await bcrypt.hash(newRawPassword, 10);
 
@@ -343,8 +367,8 @@ export async function logoutAction() {
 // 6. ENVIAR MAGIC LINK DE RESETEO (ADMIN)
 // ==========================================
 export async function sendAdminMagicLink(userId: string) {
-  const session = await auth();
-  if (!session?.user?.email) return { error: 'No autorizado' };
+  const unauthorized = await requireAdminAction();
+  if (unauthorized) return unauthorized;
 
   try {
     const targetUser = await prisma.user.findUnique({
@@ -389,8 +413,8 @@ export async function sendAdminMagicLink(userId: string) {
 // 7. ACTUALIZAR NOMBRE DE USUARIO (ADMIN)
 // ==========================================
 export async function updateUserName(userId: string, newName: string) {
-  const session = await auth();
-  if (!session?.user?.email) return { error: 'No autorizado' };
+  const unauthorized = await requireAdminAction();
+  if (unauthorized) return unauthorized;
 
   try {
     await prisma.user.update({

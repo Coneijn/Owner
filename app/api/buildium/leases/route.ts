@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
+import { unauthorizedIfNotAdmin } from "@/lib/require-admin-api";
 
 export async function GET() {
+  const unauthorized = await unauthorizedIfNotAdmin();
+  if (unauthorized) return unauthorized;
+
   const apiKey = process.env.BUILDIUM_API_KEY;
   
   try {
@@ -13,7 +17,7 @@ export async function GET() {
 
     const data = await response.json();
     return NextResponse.json(data);
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Error al consultar Leases" }, { status: 500 });
   }
 }

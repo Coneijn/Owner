@@ -2,10 +2,18 @@
 'use server';
 
 import { prisma } from '@/lib/prisma';
+import { getSessionUser } from '@/lib/admin-auth';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
+async function requireAdminOrRedirect() {
+  const user = await getSessionUser();
+  if (!user) redirect('/login');
+  if (user.role !== 'ADMIN') redirect('/');
+}
+
 export async function createPost(formData: FormData) {
+  await requireAdminOrRedirect();
   const rawData = Object.fromEntries(formData.entries());
   
   const slug = (rawData.slug as string) || (rawData.titleEn as string).toLowerCase().replace(/\s+/g, '-');
@@ -44,6 +52,7 @@ export async function createPost(formData: FormData) {
 }
 
 export async function updatePost(formData: FormData) {
+  await requireAdminOrRedirect();
   const id = formData.get('id') as string;
   const rawData = Object.fromEntries(formData.entries());
 
@@ -83,6 +92,7 @@ export async function updatePost(formData: FormData) {
 
 
 export async function deletePost(formData: FormData) {
+  await requireAdminOrRedirect();
   const id = formData.get('id') as string;
 
   if (!id) return;

@@ -1,5 +1,6 @@
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { getAdminUser } from "@/lib/admin-auth";
 export const dynamic = "force-dynamic";
 
 // ==========================================
@@ -8,6 +9,7 @@ export const dynamic = "force-dynamic";
 
 async function updateContractBuyer(formData: FormData) {
   "use server";
+  if (!(await getAdminUser())) return;
   const contractId = formData.get("contractId") as string;
   const buyerProfileId = formData.get("buyerProfileId") as string;
 
@@ -28,6 +30,7 @@ async function updateContractBuyer(formData: FormData) {
 // Acción simplificada solo para asignar DUEÑOS (Sellers)
 async function assignSeller(formData: FormData) {
   "use server";
+  if (!(await getAdminUser())) return;
   const propertyId = formData.get("propertyId") as string;
   const profileId = formData.get("profileId") as string;
 
@@ -43,6 +46,7 @@ async function assignSeller(formData: FormData) {
 // NUEVA ACCIÓN: Crear un LeaseAgreement (Asignar Inquilino)
 async function createLeaseAgreement(formData: FormData) {
   "use server";
+  if (!(await getAdminUser())) return;
   const propertyId = formData.get("propertyId") as string;
   const renterProfileId = formData.get("profileId") as string;
   const startDateStr = formData.get("startDate") as string;
@@ -68,6 +72,7 @@ async function createLeaseAgreement(formData: FormData) {
 // Acción para crear contratos de VENTA / PRÉSTAMO (LOAN)
 async function createContract(formData: FormData) {
   "use server";
+  if (!(await getAdminUser())) return;
   const propertyId = formData.get("propertyId") as string;
   const buyerProfileId = formData.get("buyerProfileId") as string;
   const type = formData.get("type") as "LOAN";
