@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test lib/applications/calc.test.ts lib/operator-billing.test.ts lib/operators-lang.test.ts lib/proxy-handler.test.ts lib/security-guards.test.ts",
+    "healthcheck": "node scripts/healthcheck.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.969.0",
@@ -65,6 +68,7 @@
     "prisma": "^5.21.1",
     "tailwindcss": "^4.0.0",
     "ts-node": "^10.9.2",
+    "tsx": "^4.23.16",
     "typescript": "^5.0.0"
   },
   "prisma": {

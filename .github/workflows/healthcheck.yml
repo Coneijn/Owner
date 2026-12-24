@@ -1,0 +1,30 @@
+name: Post-deploy healthcheck
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Target site to check without cookies or a session
+        required: false
+        default: https://ownertodueno.com
+
+permissions:
+  contents: read
+
+jobs:
+  healthcheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run anonymous smoke healthcheck
+        env:
+          BASE_URL: ${{ inputs.base_url }}
+        run: node scripts/healthcheck.mjs
